@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archivo Claro — Gestión Documental (Iteración v2.0)</title>
+  <style>
+    :root {
+      --bg-page: #0b121c;
+      --bg-surface: #111926;
+      --bg-card: #162030;
+      --bg-input: #0e1622;
+      --border: #2a3a52;
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-text: #ffffff;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --green-text: #6ee7b7;
+      --green-border: #10b981;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-text: #fcd34d;
+      --amber-border: #f59e0b;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --red-text: #fca5a5;
+      --red-border: #ef4444;
+      --focus-ring: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      font-size: 16px;
+    }
+
+    /* Accesibilidad: Foco visible WCAG 2.4.7 */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      color: var(--focus-ring);
+      font-weight: 800;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background-color: var(--bg-card);
+      border-color: var(--border);
+    }
+
+    .nav-btn-help {
+      border: 1px solid var(--focus-ring);
+      color: var(--focus-ring);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* Guía rápida (PR-03) */
+    .guide-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--focus-ring);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .guide-step {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    /* Región de retroalimentación y Deshacer (PR-02 / WCAG 4.1.3) */
+    .status-banner {
+      background-color: #102a27;
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+      padding: 0.85rem 1.1rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .status-banner.warning {
+      background-color: #2b2110;
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    /* Migas de pan */
+    .breadcrumbs {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .breadcrumbs button {
+      background: none;
+      border: none;
+      color: var(--focus-ring);
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 0.5rem 0;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin: 1.5rem 0 0.75rem 0;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Formularios e Inputs accesibles (PR-04) */
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-row .input-wrap {
+      flex: 1 1 320px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--focus-ring);
+    }
+
+    .btn-warning {
+      background-color: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.88rem;
+    }
+
+    /* Filtros */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0;
+      align-items: end;
+    }
+
+    /* Tarjetas de documento */
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .doc-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .doc-card:hover {
+      border-color: var(--focus-ring);
+    }
+
+    .doc-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .doc-meta {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Insignias de estado con icono + texto (WCAG 1.4.1) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-disponible {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .badge-retirado {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .badge-no-ubicado {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    /* Vista de Ficha */
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .ficha-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    .meta-table th,
+    .meta-table td {
+      text-align: left;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid rgba(42, 58, 82, 0.5);
+    }
+
+    .meta-table th {
+      width: 210px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Grilla de carpetas en casillero */
+    .carpetas-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(42px, 56px));
+      gap: 0.45rem;
+      margin: 0.75rem 0;
+    }
+
+    .carpeta-box {
+      padding: 0.45rem;
+      text-align: center;
+      border-radius: 6px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .carpeta-box.active {
+      background-color: var(--primary);
+      border-color: var(--focus-ring);
+      color: #ffffff;
+    }
+
+    /* Bloque guiado PR-01 para No ubicado / Discrepancia */
+    .alert-box-guided {
+      background-color: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--red-border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .actions-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .history-item {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(42, 58, 82, 0.5);
+      font-size: 0.95rem;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .error-msg {
+      color: var(--red-text);
+      font-size: 0.9rem;
+      margin-top: 0.35rem;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      max-width: 980px;
+      margin: 2rem auto 1.5rem auto;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#inicio" class="brand" onclick="navigate('inicio'); return false;">
+      <span class="brand-icon" aria-hidden="true">AC</span>
+      <span>Archivo Claro</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <button type="button" id="nav-inicio" class="nav-btn active" onclick="navigate('inicio')">Inicio</button>
+      <button type="button" id="nav-resultados" class="nav-btn" onclick="navigate('resultados')">Buscar documentos</button>
+      <button type="button" id="nav-explorar" class="nav-btn" onclick="navigate('explorar')">Explorar archivo</button>
+      <button type="button" class="nav-btn nav-btn-help" onclick="toggleGuide()" aria-expanded="false" id="btn-guide">? Guía rápida</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Guía rápida para usuario nuevo o reemplazante (PR-03 / H10) -->
+    <section id="guide-panel" class="guide-panel hidden" aria-label="Guía rápida de primer uso">
+      <div class="guide-header">
+        <strong>Guía rápida de operación (3 pasos)</strong>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGuide()">Cerrar guía</button>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <strong>1. Buscar o filtrar:</strong> Escribe el número (ej. <em>0123</em>), tipo o año, o usa <em>Explorar archivo</em> por casillero.
+        </div>
+        <div class="guide-step">
+          <strong>2. Revisar ubicación y estado:</strong> Abre la ficha para confirmar el casillero, carpeta y si está <em>Disponible</em>, <em>Retirado</em> o <em>No ubicado</em>.
+        </div>
+        <div class="guide-step">
+          <strong>3. Registrar o reportar:</strong> Registra salida/devolución (con opción <em>Deshacer</em>) o envía reporte formal a jefatura si no aparece.
+        </div>
+      </div>
+    </section>
+
+    <!-- Región accesible de retroalimentación (PR-02 / WCAG 4.1.3) -->
+    <div id="feedback-banner" class="status-banner hidden" role="status" aria-live="polite">
+      <span id="feedback-text"></span>
+      <div id="feedback-actions"></div>
+    </div>
+
+    <!-- VISTA 1: INICIO -->
+    <section id="view-inicio">
+      <h1>¿Qué documento busca?</h1>
+      <form onsubmit="handleHomeSearch(event)">
+        <label for="home-search-input">Número, tipo de documento o año</label>
+        <div class="search-row">
+          <div class="input-wrap">
+            <input type="text" id="home-search-input" placeholder="Ej.: Oficio 0123, informe 2022, resolución" />
+          </div>
+          <button type="submit" class="btn btn-primary">Buscar documento</button>
+        </div>
+        <p class="subtitle">Puede buscar por código correlativo, tipo de documento, unidad o año.</p>
+      </form>
+
+      <h2>Accesos rápidos</h2>
+      <div class="actions-bar">
+        <button type="button" class="btn btn-secondary" onclick="navigate('explorar')">Explorar archivo por casillero</button>
+        <button type="button" class="btn btn-secondary" id="btn-retirados-rapido" onclick="filterOnlyRetirados()">
+          Retirados sin devolver (2)
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-no-ubicados-rapido" onclick="filterOnlyNoUbicados()">
+          No ubicados / pendientes jefatura (1)
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: RESULTADOS -->
+    <section id="view-resultados" class="hidden">
+      <div class="breadcrumbs">
+        <button type="button" onclick="navigate('inicio')">Inicio</button> &rsaquo; <span>Resultados</span>
+      </div>
+      <h1>Resultados de búsqueda</h1>
+
+      <div class="filters-grid">
+        <div>
+          <label for="filter-query">Buscar documento</label>
+          <input type="text" id="filter-query" oninput="renderResults()" placeholder="Ej.: 0123, Oficio, 2021..." />
+        </div>
+        <div>
+          <label for="filter-tipo">Tipo de documento</label>
+          <select id="filter-tipo" onchange="renderResults()">
+            <option value="Todos">Todos</option>
+            <option value="Oficio">Oficio</option>
+            <option value="Informe">Informe</option>
+            <option value="Resolución">Resolución</option>
+            <option value="Sumario">Sumario</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-estado">Estado</label>
+          <select id="filter-estado" onchange="renderResults()">
+            <option value="Todos">Todos</option>
+            <option value="Disponible">Disponible</option>
+            <option value="Retirado">Retirado</option>
+            <option value="No ubicado">No ubicado</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-anio">Año</label>
+          <select id="filter-anio" onchange="renderResults()">
+            <option value="Todos">Todos</option>
+            <option value="2019">2019</option>
+            <option value="2020">2020</option>
+            <option value="2021">2021</option>
+            <option value="2022">2022</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" class="btn btn-secondary" onclick="clearFilters()">Limpiar filtros</button>
+        </div>
+      </div>
+
+      <p id="results-count" class="subtitle"></p>
+      <div id="results-list" class="doc-list"></div>
+    </section>
+
+    <!-- VISTA 3: FICHA DEL DOCUMENTO -->
+    <section id="view-ficha" class="hidden">
+      <div class="breadcrumbs">
+        <button type="button" onclick="navigate('inicio')">Inicio</button> &rsaquo;
+        <button type="button" onclick="navigate('resultados')">Resultados</button> &rsaquo;
+        <span>Ficha del documento</span>
+      </div>
+
+      <div class="panel">
+        <div class="ficha-header">
+          <div>
+            <h1 id="ficha-titulo">Oficio 0123</h1>
+            <p class="subtitle" id="ficha-subtitulo" style="margin-bottom:0;"></p>
+          </div>
+          <div id="ficha-badge-container"></div>
+        </div>
+
+        <table class="meta-table">
+          <tbody>
+            <tr>
+              <th scope="row">Ubicación según índice</th>
+              <td id="ficha-ubicacion"></td>
+            </tr>
+            <tr>
+              <th scope="row">Ubicación verificada</th>
+              <td id="ficha-ubicacion-verificada"></td>
+            </tr>
+            <tr>
+              <th scope="row">Tipo de documento</th>
+              <td id="ficha-tipo"></td>
+            </tr>
+            <tr>
+              <th scope="row">Rango de fechas</th>
+              <td id="ficha-fechas"></td>
+            </tr>
+            <tr>
+              <th scope="row">Última verificación física</th>
+              <td id="ficha-verificacion"></td>
+            </tr>
+            <tr id="ficha-retiro-row" class="hidden">
+              <th scope="row">Retirado actualmente por</th>
+              <td id="ficha-retirado-por"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div>
+          <strong id="ficha-casillero-label">Carpetas del casillero:</strong>
+          <div id="ficha-carpetas-grid" class="carpetas-grid" aria-label="Mapa visual de carpetas del casillero"></div>
+          <p class="doc-meta" id="ficha-casillero-ayuda"></p>
+        </div>
+
+        <!-- Bloque guiado PR-01 cuando el documento está No ubicado -->
+        <div id="ficha-no-ubicado-box" class="alert-box-guided hidden">
+          <strong>Acción recomendada — Documento No ubicado:</strong>
+          <p style="margin: 0.35rem 0 0.75rem 0;">
+            Este documento no fue encontrado en su ubicación habitual. Genera el reporte formal para conocimiento de la jefatura o actualiza su ubicación si fue hallado físicamente.
+          </p>
+          <div class="actions-bar" style="margin-top:0;">
+            <button type="button" class="btn btn-warning" onclick="openForm('reporte_no_ubicado')">Generar reporte a jefatura</button>
+            <button type="button" class="btn btn-secondary" onclick="openForm('actualizar_ubicacion')">Actualizar ubicación verificada</button>
+          </div>
+        </div>
+
+        <!-- Acciones principales separadas jerárquicamente (PR-02) -->
+        <div class="actions-bar" id="ficha-actions-bar"></div>
+      </div>
+
+      <!-- Formulario contextual integrado (Salida / Devolución / Discrepancia / Reporte Jefatura) -->
+      <div id="action-form-panel" class="panel hidden">
+        <h2 id="form-panel-title" style="margin-top:0;">Registrar movimiento</h2>
+        <form onsubmit="submitActionForm(event)" novalidate>
+          <div id="form-fields-container"></div>
+          <div id="form-error" class="error-msg hidden" role="alert"></div>
+          <div class="actions-bar">
+            <button type="submit" class="btn btn-primary" id="form-submit-btn">Confirmar registro</button>
+            <button type="button" class="btn btn-secondary" onclick="closeForm()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Historial de movimientos -->
+      <div class="panel">
+        <h2 style="margin-top:0;">Historial de movimientos y reportes</h2>
+        <div id="ficha-historial"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: EXPLORAR ARCHIVO POR CASILLERO -->
+    <section id="view-explorar" class="hidden">
+      <div class="breadcrumbs">
+        <button type="button" onclick="navigate('inicio')">Inicio</button> &rsaquo; <span>Explorar archivo</span>
+      </div>
+      <h1>Explorar archivo por casillero</h1>
+      <p class="subtitle">Selecciona un casillero físico para revisar las carpetas y documentos almacenados.</p>
+      <div id="casilleros-container" class="doc-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    Prototipo interactivo iterado (v2.0) — <strong>Archivo Claro</strong> | Interacción Humano-Computador (Unidades 2 y 3) — Universidad Mayor.
+  </footer>
+
+  <script>
+    // Base de datos simulada coherente con Unidad 2 + escenarios Unidad 3
+    const documentos = [
+      {
+        id: "DOC-0123",
+        titulo: "Oficio 0123",
+        tipo: "Oficio",
+        anio: "2021",
+        casillero: "05",
+        carpeta: 12,
+        totalCarpetas: 12,
+        ubicacionIndice: "Casillero 05, carpeta 12",
+        ubicacionVerificada: "Casillero 05, carpeta 12 (Confirmada)",
+        fechas: "03-02-2021 al 28-02-2021",
+        ultimaVerificacion: "10-11-2026",
+        estado: "Disponible",
+        retiradoPor: "",
+        fechaRetiro: "",
+        historial: [
+          "18-03-2021 · Salida registrada (Unidad de Operaciones)",
+          "25-03-2021 · Devolución registrada sin observaciones"
+        ]
+      },
+      {
+        id: "DOC-0124",
+        titulo: "Oficio 0124",
+        tipo: "Oficio",
+        anio: "2021",
+        casillero: "05",
+        carpeta: 12,
+        totalCarpetas: 12,
+        ubicacionIndice: "Casillero 05, carpeta 12",
+        ubicacionVerificada: "Casillero 05, carpeta 12",
+        fechas: "01-03-2021 al 31-03-2021",
+        ultimaVerificacion: "05-11-2026",
+        estado: "Retirado",
+        retiradoPor: "Sgto. Carlos Méndez (Oficina de Personal)",
+        fechaRetiro: "05-11-2026",
+        historial: [
+          "05-11-2026 · Salida registrada — Retirado por Sgto. Carlos Méndez (Oficina de Personal)"
+        ]
+      },
+      {
+        id: "DOC-0310",
+        titulo: "Informe 0310",
+        tipo: "Informe",
+        anio: "2022",
+        casillero: "07",
+        carpeta: 3,
+        totalCarpetas: 10,
+        ubicacionIndice: "Casillero 07, carpeta 3",
+        ubicacionVerificada: "Casillero 07, carpeta 3 (Confirmada)",
+        fechas: "10-04-2022 al 22-04-2022",
+        ultimaVerificacion: "12-11-2026",
+        estado: "Disponible",
+        retiradoPor: "",
+        fechaRetiro: "",
+        historial: [
+          "12-11-2026 · Verificación física ordinaria conforme"
+        ]
+      },
+      {
+        id: "DOC-0311",
+        titulo: "Informe 0311",
+        tipo: "Informe",
+        anio: "2022",
+        casillero: "07",
+        carpeta: 3,
+        totalCarpetas: 10,
+        ubicacionIndice: "Casillero 07, carpeta 3",
+        ubicacionVerificada: "Casillero 07, carpeta 3",
+        fechas: "01-05-2022 al 30-05-2022",
+        ultimaVerificacion: "02-11-2026",
+        estado: "Retirado",
+        retiradoPor: "Analista Laura Rojas (Logística)",
+        fechaRetiro: "02-11-2026",
+        historial: [
+          "02-11-2026 · Salida registrada — Retirado por Analista Laura Rojas (Logística)"
+        ]
+      },
+      {
+        id: "DOC-0045",
+        titulo: "Resolución 0045",
+        tipo: "Resolución",
+        anio: "2019",
+        casillero: "01",
+        carpeta: 8,
+        totalCarpetas: 12,
+        ubicacionIndice: "Casillero 01, carpeta 8",
+        ubicacionVerificada: "No hallado en Casillero 01, carpeta 8",
+        fechas: "12-08-2019 al 19-08-2019",
+        ultimaVerificacion: "10-11-2026",
+        estado: "No ubicado",
+        retiradoPor: "",
+        fechaRetiro: "",
+        historial: [
+          "10-11-2026 · Verificación física: documento no encontrado en carpeta 8"
+        ]
+      },
+      {
+        id: "DOC-0089",
+        titulo: "Sumario 0089",
+        tipo: "Sumario",
+        anio: "2020",
+        casillero: "03",
+        carpeta: 4,
+        totalCarpetas: 8,
+        ubicacionIndice: "Casillero 03, carpeta 4",
+        ubicacionVerificada: "Casillero 03, carpeta 4 (Confirmada)",
+        fechas: "15-06-2020 al 29-09-2020",
+        ultimaVerificacion: "15-11-2026",
+        estado: "Disponible",
+        retiradoPor: "",
+        fechaRetiro: "",
+        historial: [
+          "15-11-2026 · Inventario anual verificado"
+        ]
+      }
+    ];
+
+    let currentDocId = "DOC-0123";
+    let currentFormMode = null;
+    let lastUndoSnapshot = null;
+
+    function getBadgeHTML(estado) {
+      if (estado === "Disponible") {
+        return '<span class="badge badge-disponible"><span aria-hidden="true">&#10003;</span> Disponible</span>';
+      }
+      if (estado === "Retirado") {
+        return '<span class="badge badge-retirado"><span aria-hidden="true">&#8599;</span> Retirado</span>';
+      }
+      return '<span class="badge badge-no-ubicado"><span aria-hidden="true">!</span> No ubicado</span>';
+    }
+
+    function navigate(view) {
+      ["inicio", "resultados", "ficha", "explorar"].forEach(v => {
+        document.getElementById("view-" + v).classList.add("hidden");
+        const navBtn = document.getElementById("nav-" + v);
+        if (navBtn) navBtn.classList.remove("active");
+      });
+      document.getElementById("view-" + view).classList.remove("hidden");
+      const activeNav = document.getElementById("nav-" + view);
+      if (activeNav) activeNav.classList.add("active");
+
+      updateQuickCounters();
+      if (view === "resultados") renderResults();
+      if (view === "explorar") renderExplorar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleGuide() {
+      const panel = document.getElementById("guide-panel");
+      const btn = document.getElementById("btn-guide");
+      const isHidden = panel.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", String(!isHidden));
+    }
+
+    function updateQuickCounters() {
+      const retirados = documentos.filter(d => d.estado === "Retirado").length;
+      const noUbicados = documentos.filter(d => d.estado === "No ubicado").length;
+      document.getElementById("btn-retirados-rapido").textContent = `Retirados sin devolver (${retirados})`;
+      document.getElementById("btn-no-ubicados-rapido").textContent = `No ubicados / pendientes jefatura (${noUbicados})`;
+    }
+
+    function showFeedback(message, allowUndo = false, isWarning = false) {
+      const banner = document.getElementById("feedback-banner");
+      const textEl = document.getElementById("feedback-text");
+      const actionsEl = document.getElementById("feedback-actions");
+
+      banner.classList.remove("hidden", "warning");
+      if (isWarning) banner.classList.add("warning");
+      textEl.textContent = message;
+      actionsEl.innerHTML = "";
+
+      if (allowUndo && lastUndoSnapshot) {
+        const undoBtn = document.createElement("button");
+        undoBtn.type = "button";
+        undoBtn.className = "btn btn-secondary btn-sm";
+        undoBtn.textContent = "Deshacer cambio";
+        undoBtn.onclick = performUndo;
+        actionsEl.appendChild(undoBtn);
+      }
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "btn btn-secondary btn-sm";
+      closeBtn.style.marginLeft = "0.5rem";
+      closeBtn.textContent = "Cerrar aviso";
+      closeBtn.onclick = () => banner.classList.add("hidden");
+      actionsEl.appendChild(closeBtn);
+    }
+
+    function performUndo() {
+      if (!lastUndoSnapshot) return;
+      const idx = documentos.findIndex(d => d.id === lastUndoSnapshot.id);
+      if (idx !== -1) {
+        documentos[idx] = JSON.parse(JSON.stringify(lastUndoSnapshot));
+        currentDocId = lastUndoSnapshot.id;
+        lastUndoSnapshot = null;
+        openFicha(currentDocId);
+        showFeedback("Acción revertida mediante Deshacer. El estado anterior del documento fue restaurado.", false, false);
+      }
+    }
+
+    function handleHomeSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById("home-search-input").value.trim();
+      document.getElementById("filter-query").value = q;
+      document.getElementById("filter-tipo").value = "Todos";
+      document.getElementById("filter-estado").value = "Todos";
+      document.getElementById("filter-anio").value = "Todos";
+      navigate("resultados");
+    }
+
+    function filterOnlyRetirados() {
+      clearFilters(false);
+      document.getElementById("filter-estado").value = "Retirado";
+      navigate("resultados");
+    }
+
+    function filterOnlyNoUbicados() {
+      clearFilters(false);
+      document.getElementById("filter-estado").value = "No ubicado";
+      navigate("resultados");
+    }
+
+    function clearFilters(rerender = true) {
+      document.getElementById("filter-query").value = "";
+      document.getElementById("filter-tipo").value = "Todos";
+      document.getElementById("filter-estado").value = "Todos";
+      document.getElementById("filter-anio").value = "Todos";
+      if (rerender) renderResults();
+    }
+
+    function renderResults() {
+      const q = document.getElementById("filter-query").value.trim().toLowerCase();
+      const tipo = document.getElementById("filter-tipo").value;
+      const estado = document.getElementById("filter-estado").value;
+      const anio = document.getElementById("filter-anio").value;
+
+      const filtered = documentos.filter(doc => {
+        const matchQ = !q ||
+          doc.titulo.toLowerCase().includes(q) ||
+          doc.tipo.toLowerCase().includes(q) ||
+          doc.anio.includes(q) ||
+          doc.ubicacionIndice.toLowerCase().includes(q);
+        const matchTipo = tipo === "Todos" || doc.tipo === tipo;
+        const matchEstado = estado === "Todos" || doc.estado === estado;
+        const matchAnio = anio === "Todos" || doc.anio === anio;
+        return matchQ && matchTipo && matchEstado && matchAnio;
+      });
+
+      document.getElementById("results-count").textContent = `${filtered.length} documento(s) encontrado(s)`;
+      const listEl = document.getElementById("results-list");
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="panel">
+            <strong>No se encontraron documentos con los filtros seleccionados.</strong>
+            <p class="doc-meta" style="margin:0.4rem 0 0.8rem 0;">Prueba limpiar los filtros o reportar un documento no indexado para revisión de jefatura.</p>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearFilters()">Limpiar filtros</button>
+          </div>`;
+        return;
+      }
+
+      filtered.forEach(doc => {
+        const card = document.createElement("div");
+        card.className = "doc-card";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `Abrir ficha de ${doc.titulo}, estado ${doc.estado}`);
+        card.onclick = () => openFicha(doc.id);
+        card.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openFicha(doc.id);
+          }
+        };
+
+        const extra = doc.estado === "Retirado" && doc.fechaRetiro
+          ? ` &middot; Retirado desde ${doc.fechaRetiro} (${doc.retiradoPor})`
+          : "";
+
+        card.innerHTML = `
+          <div>
+            <p class="doc-title">${doc.titulo}</p>
+            <p class="doc-meta">${doc.tipo} &middot; ${doc.anio} &middot; ${doc.ubicacionIndice}${extra}</p>
+          </div>
+          <div>${getBadgeHTML(doc.estado)}</div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function openFicha(docId) {
+      currentDocId = docId;
+      closeForm();
+      const doc = documentos.find(d => d.id === docId);
+      if (!doc) return;
+
+      document.getElementById("ficha-titulo").textContent = doc.titulo;
+      document.getElementById("ficha-subtitulo").textContent = `Código interno: ${doc.id} · Año ${doc.anio}`;
+      document.getElementById("ficha-badge-container").innerHTML = getBadgeHTML(doc.estado);
+      document.getElementById("ficha-ubicacion").textContent = doc.ubicacionIndice;
+      document.getElementById("ficha-ubicacion-verificada").textContent = doc.ubicacionVerificada;
+      document.getElementById("ficha-tipo").textContent = doc.tipo;
+      document.getElementById("ficha-fechas").textContent = doc.fechas;
+      document.getElementById("ficha-verificacion").textContent = doc.ultimaVerificacion;
+
+      const retiroRow = document.getElementById("ficha-retiro-row");
+      if (doc.estado === "Retirado") {
+        retiroRow.classList.remove("hidden");
+        document.getElementById("ficha-retirado-por").textContent = `${doc.retiradoPor} (desde ${doc.fechaRetiro})`;
+      } else {
+        retiroRow.classList.add("hidden");
+      }
+
+      // Grilla de carpetas
+      document.getElementById("ficha-casillero-label").textContent = `Carpetas del casillero ${doc.casillero}:`;
+      const grid = document.getElementById("ficha-carpetas-grid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= doc.totalCarpetas; i++) {
+        const box = document.createElement("div");
+        box.className = "carpeta-box" + (i === doc.carpeta ? " active" : "");
+        box.textContent = i;
+        if (i === doc.carpeta) {
+          box.setAttribute("aria-label", `Carpeta ${i}, ubicación asignada a este documento`);
+        }
+        grid.appendChild(box);
+      }
+      document.getElementById("ficha-casillero-ayuda").textContent =
+        `Carpetas del casillero ${doc.casillero}; la carpeta ${doc.carpeta} resaltada corresponde al índice del documento.`;
+
+      // Bloque guiado PR-01 si es No ubicado
+      const noUbicadoBox = document.getElementById("ficha-no-ubicado-box");
+      if (doc.estado === "No ubicado") {
+        noUbicadoBox.classList.remove("hidden");
+      } else {
+        noUbicadoBox.classList.add("hidden");
+      }
+
+      // Botones contextuales según estado (PR-02: prevención de errores)
+      const actionsBar = document.getElementById("ficha-actions-bar");
+      actionsBar.innerHTML = "";
+
+      if (doc.estado === "Disponible") {
+        actionsBar.innerHTML = `
+          <button type="button" class="btn btn-primary" onclick="openForm('salida')">Registrar salida</button>
+          <button type="button" class="btn btn-secondary" onclick="openForm('discrepancia')">Reportar discrepancia</button>
+        `;
+      } else if (doc.estado === "Retirado") {
+        actionsBar.innerHTML = `
+          <button type="button" class="btn btn-primary" onclick="openForm('devolucion')">Registrar devolución</button>
+          <button type="button" class="btn btn-secondary" onclick="openForm('discrepancia')">Reportar discrepancia</button>
+        `;
+      } else {
+        actionsBar.innerHTML = `
+          <button type="button" class="btn btn-secondary" onclick="openForm('discrepancia')">Reportar discrepancia adicional</button>
+        `;
+      }
+
+      // Historial
+      const histEl = document.getElementById("ficha-historial");
+      histEl.innerHTML = doc.historial.map(item => `<div class="history-item">${item}</div>`).join("");
+
+      navigate("ficha");
+    }
+
+    function openForm(mode) {
+      currentFormMode = mode;
+      const panel = document.getElementById("action-form-panel");
+      const title = document.getElementById("form-panel-title");
+      const fields = document.getElementById("form-fields-container");
+      const err = document.getElementById("form-error");
+      err.classList.add("hidden");
+      err.textContent = "";
+
+      const today = "2026-12-11";
+
+      if (mode === "salida") {
+        title.textContent = "Registrar salida de documento";
+        fields.innerHTML = `
+          <div style="margin-bottom:0.85rem;">
+            <label for="inp-solicitante">Nombre y unidad de quien retira *</label>
+            <input type="text" id="inp-solicitante" placeholder="Ej.: Juan Pérez — Oficina de Operaciones" required />
+          </div>
+          <div>
+            <label for="inp-fecha">Fecha de retiro *</label>
+            <input type="date" id="inp-fecha" value="${today}" required />
+          </div>
+        `;
+      } else if (mode === "devolucion") {
+        title.textContent = "Registrar devolución en archivo";
+        fields.innerHTML = `
+          <div style="margin-bottom:0.85rem;">
+            <label for="inp-fecha">Fecha de devolución *</label>
+            <input type="date" id="inp-fecha" value="${today}" required />
+          </div>
+          <div>
+            <label for="inp-obs">Observación de recepción (opcional)</label>
+            <input type="text" id="inp-obs" placeholder="Ej.: Devuelto completo y legado en carpeta correspondiente" />
+          </div>
+        `;
+      } else if (mode === "reporte_no_ubicado") {
+        title.textContent = "Generar reporte formal a jefatura (Documento No ubicado)";
+        fields.innerHTML = `
+          <div style="margin-bottom:0.85rem;">
+            <label for="inp-motivo">Motivo / detalle de la búsqueda física *</label>
+            <textarea id="inp-motivo" rows="3" placeholder="Ej.: Se revisó Casillero 01 carpetas 1 a 12 sin hallar el documento físico."></textarea>
+          </div>
+          <div>
+            <label for="inp-fecha">Fecha de verificación *</label>
+            <input type="date" id="inp-fecha" value="${today}" required />
+          </div>
+        `;
+      } else if (mode === "actualizar_ubicacion") {
+        title.textContent = "Actualizar ubicación física verificada";
+        fields.innerHTML = `
+          <div style="margin-bottom:0.85rem;">
+            <label for="inp-nueva-ubic">Nueva ubicación verificada *</label>
+            <input type="text" id="inp-nueva-ubic" placeholder="Ej.: Casillero 02, carpeta 04" required />
+          </div>
+          <div>
+            <label for="inp-fecha">Fecha de verificación *</label>
+            <input type="date" id="inp-fecha" value="${today}" required />
+          </div>
+        `;
+      } else if (mode === "discrepancia") {
+        title.textContent = "Reportar discrepancia de ubicación o estado";
+        fields.innerHTML = `
+          <div style="margin-bottom:0.85rem;">
+            <label for="inp-motivo">Descripción de la discrepancia *</label>
+            <textarea id="inp-motivo" rows="3" placeholder="Ej.: El rótulo de la carpeta indica otro rango de fechas o el documento no coincide con el índice."></textarea>
+          </div>
+          <div>
+            <label for="inp-fecha">Fecha del reporte *</label>
+            <input type="date" id="inp-fecha" value="${today}" required />
+          </div>
+        `;
+      }
+
+      panel.classList.remove("hidden");
+      const firstInput = fields.querySelector("input, textarea");
+      if (firstInput) firstInput.focus();
+    }
+
+    function closeForm() {
+      currentFormMode = null;
+      document.getElementById("action-form-panel").classList.add("hidden");
+    }
+
+    function submitActionForm(e) {
+      e.preventDefault();
+      const doc = documentos.find(d => d.id === currentDocId);
+      if (!doc) return;
+
+      const err = document.getElementById("form-error");
+      err.classList.add("hidden");
+
+      // Guardar copia para Deshacer (R11)
+      const snapshot = JSON.parse(JSON.stringify(doc));
+
+      if (currentFormMode === "salida") {
+        const solicitante = document.getElementById("inp-solicitante").value.trim();
+        const fecha = document.getElementById("inp-fecha").value;
+        if (!solicitante || !fecha) {
+          err.textContent = "Error: Debes ingresar el nombre del solicitante y la fecha antes de confirmar.";
+          err.classList.remove("hidden");
+          return;
+        }
+        lastUndoSnapshot = snapshot;
+        doc.estado = "Retirado";
+        doc.retiradoPor = solicitante;
+        doc.fechaRetiro = fecha;
+        doc.historial.unshift(`${fecha} · Salida registrada — Retirado por ${solicitante}`);
+        openFicha(doc.id);
+        showFeedback(`Salida registrada correctamente para ${doc.titulo} (${solicitante}).`, true, false);
+      } else if (currentFormMode === "devolucion") {
+        const fecha = document.getElementById("inp-fecha").value;
+        const obs = document.getElementById("inp-obs").value.trim();
+        if (!fecha) {
+          err.textContent = "Error: Debes indicar la fecha de devolución.";
+          err.classList.remove("hidden");
+          return;
+        }
+        lastUndoSnapshot = snapshot;
+        doc.estado = "Disponible";
+        doc.retiradoPor = "";
+        doc.fechaRetiro = "";
+        doc.ultimaVerificacion = fecha;
+        const extraObs = obs ? ` (${obs})` : "";
+        doc.historial.unshift(`${fecha} · Devolución registrada — Documento disponible${extraObs}`);
+        openFicha(doc.id);
+        showFeedback(`Devolución registrada: ${doc.titulo} vuelve a estar Disponible.`, true, false);
+      } else if (currentFormMode === "reporte_no_ubicado") {
+        const motivo = document.getElementById("inp-motivo").value.trim();
+        const fecha = document.getElementById("inp-fecha").value;
+        if (!motivo || !fecha) {
+          err.textContent = "Error: Describe el detalle de búsqueda y la fecha para enviar el reporte a jefatura.";
+          err.classList.remove("hidden");
+          return;
+        }
+        lastUndoSnapshot = snapshot;
+        doc.estado = "No ubicado";
+        doc.ultimaVerificacion = fecha;
+        doc.historial.unshift(`${fecha} · Reporte formal enviado a Jefatura (No ubicado): ${motivo}`);
+        openFicha(doc.id);
+        showFeedback(`Reporte enviado a jefatura para ${doc.titulo}. Quedó registrado en el historial.`, true, true);
+      } else if (currentFormMode === "actualizar_ubicacion") {
+        const nuevaUbic = document.getElementById("inp-nueva-ubic").value.trim();
+        const fecha = document.getElementById("inp-fecha").value;
+        if (!nuevaUbic || !fecha) {
+          err.textContent = "Error: Ingresa la nueva ubicación verificada y la fecha.";
+          err.classList.remove("hidden");
+          return;
+        }
+        lastUndoSnapshot = snapshot;
+        doc.ubicacionVerificada = `${nuevaUbic} (Actualizada)`;
+        doc.estado = "Disponible";
+        doc.ultimaVerificacion = fecha;
+        doc.historial.unshift(`${fecha} · Ubicación física actualizada a: ${nuevaUbic}`);
+        openFicha(doc.id);
+        showFeedback(`Ubicación actualizada y estado cambiado a Disponible para ${doc.titulo}.`, true, false);
+      } else if (currentFormMode === "discrepancia") {
+        const motivo = document.getElementById("inp-motivo").value.trim();
+        const fecha = document.getElementById("inp-fecha").value;
+        if (!motivo || !fecha) {
+          err.textContent = "Error: Describe la discrepancia detectada antes de registrar el reporte.";
+          err.classList.remove("hidden");
+          return;
+        }
+        lastUndoSnapshot = snapshot;
+        doc.historial.unshift(`${fecha} · Discrepancia reportada para jefatura: ${motivo}`);
+        openFicha(doc.id);
+        showFeedback(`Discrepancia registrada correctamente en la ficha de ${doc.titulo}.`, true, true);
+      }
+    }
+
+    function renderExplorar() {
+      const container = document.getElementById("casilleros-container");
+      container.innerHTML = "";
+      const casilleros = [...new Set(documentos.map(d => d.casillero))].sort();
+
+      casilleros.forEach(cas => {
+        const docsCas = documentos.filter(d => d.casillero === cas);
+        const card = document.createElement("div");
+        card.className = "panel";
+        card.style.marginBottom = "0.5rem";
+        const itemsHtml = docsCas.map(d => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.45rem 0; border-top:1px solid rgba(42,58,82,0.4);">
+            <div>
+              <strong>${d.titulo}</strong> <span class="doc-meta">(${d.ubicacionIndice} · ${d.anio})</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              ${getBadgeHTML(d.estado)}
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openFicha('${d.id}')">Ver ficha</button>
+            </div>
+          </div>
+        `).join("");
+
+        card.innerHTML = `
+          <h2 style="margin:0 0 0.5rem 0;">Casillero ${cas} (${docsCas.length} documento(s))</h2>
+          ${itemsHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    updateQuickCounters();
+  </script>
+</body>
+</html>
